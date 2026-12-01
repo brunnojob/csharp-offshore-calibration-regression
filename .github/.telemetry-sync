@@ -1,4 +1,4 @@
 date=2026-12-01
-seq=1224
-ts=1796125073
-scope=iso-cert
+seq=1225
+ts=1796125084
+scope=sensor-drift
