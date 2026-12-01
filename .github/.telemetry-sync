@@ -1,4 +1,4 @@
 date=2026-12-01
-seq=687
-ts=1796120825
-scope=sensor-drift
+seq=688
+ts=1796120826
+scope=solver
