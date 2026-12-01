@@ -1,4 +1,4 @@
 date=2026-12-01
-seq=42
-ts=1796116545
-scope=solver
+seq=43
+ts=1796116557
+scope=least-squares
