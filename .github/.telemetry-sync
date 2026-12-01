@@ -1,4 +1,4 @@
 date=2026-12-01
-seq=2177
-ts=1796131868
-scope=sensor-drift
+seq=2178
+ts=1796131875
+scope=least-squares
