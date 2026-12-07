@@ -11,6 +11,7 @@ Set TypingSpeed 35ms
 Env PS1 "$ "
 Env NO_COLOR ""
 Env TERM "xterm-256color"
+Env CLICOLOR_FORCE "1"
 Sleep 400ms
 Type "dotnet bin/Release/net8.0/Offshore.dll --demo"
 Enter

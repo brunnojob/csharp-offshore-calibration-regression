@@ -90,15 +90,26 @@ static class Program
             new(250, 251.71, 0.15)
         };
         const double tolerance = 0.25;
-        bool color = !Console.IsOutputRedirected && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
-        void Status(string text, ConsoleColor tone)
+        bool color = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR")) &&
+                     (!Console.IsOutputRedirected || Environment.GetEnvironmentVariable("CLICOLOR_FORCE") == "1");
+        void Status(string text, ConsoleColor tone, int ansiCode)
         {
-            if (color) Console.ForegroundColor = tone;
+            if (!color)
+            {
+                Console.WriteLine(text);
+                return;
+            }
+            if (!OperatingSystem.IsWindows())
+            {
+                Console.WriteLine($"[{ansiCode}m{text}[0m");
+                return;
+            }
+            Console.ForegroundColor = tone;
             Console.WriteLine(text);
-            if (color) Console.ResetColor();
+            Console.ResetColor();
         }
 
-        Status("PT-308 | Hydraulic pressure transmitter | SIMULATED", ConsoleColor.Cyan);
+        Status("PT-308 | Hydraulic pressure transmitter | SIMULATED", ConsoleColor.Cyan, 96);
         Console.WriteLine("As-found sweep | 0-250 bar | weighted least-squares fit");
         Console.WriteLine("Demonstration review threshold: absolute fit residual above 0.25 bar");
         Console.WriteLine();
@@ -110,7 +121,7 @@ static class Program
             bool review = Math.Abs(residual) > tolerance;
             Console.Write(FormattableString.Invariant(
                 $"  {point.Reference,11:F2}  {point.Measured,11:F2}  {point.Sigma,7:F2}  {residual,10:+0.000;-0.000;0.000}    "));
-            Status(review ? "REVIEW" : "OK", review ? ConsoleColor.Yellow : ConsoleColor.Green);
+            Status(review ? "REVIEW" : "OK", review ? ConsoleColor.Yellow : ConsoleColor.Green, review ? 93 : 92);
             if (!fast) Thread.Sleep(550);
         }
         Console.WriteLine();
