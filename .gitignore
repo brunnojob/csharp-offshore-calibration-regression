@@ -3,3 +3,5 @@ bin/
 obj/
 *.class
 app
+/dist/
+/build/

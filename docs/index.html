@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fit offshore transmitter calibration data with weighted least squares and report slope uncertainty, residuals and corrected readings.">
+  <meta name="theme-color" content="#0a111d">
+  <title>Calibration Regression | Offshore transmitter verification</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body style="--accent:#f9a9b8">
+  <nav aria-label="Project">
+    <span>Calibration Regression</span>
+    <a href="https://github.com/brunnojob/csharp-offshore-calibration-regression">View on GitHub</a>
+  </nav>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="language">C# · Terminal application</p>
+        <h1 id="headline">Offshore transmitter verification</h1>
+        <p>Fit offshore transmitter calibration data with weighted least squares and report slope uncertainty, residuals and corrected readings.</p>
+        <div class="command" aria-labelledby="start">
+          <h2 id="start">Run in one command</h2>
+          <div class="command-inner">
+            <div class="platforms">
+              <div role="group" aria-label="Operating system">
+                <button type="button" aria-pressed="true" data-command="curl -fsSL https://raw.githubusercontent.com/brunnojob/csharp-offshore-calibration-regression/main/run.sh | sh">Linux / macOS</button>
+                <button type="button" aria-pressed="false" data-command="irm https://raw.githubusercontent.com/brunnojob/csharp-offshore-calibration-regression/main/run.ps1 | iex">Windows</button>
+              </div>
+              <button class="copy" type="button">Copy</button>
+            </div>
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/brunnojob/csharp-offshore-calibration-regression/main/run.sh | sh</code></pre>
+          </div>
+          <p class="feedback" role="status"></p>
+        </div>
+      </div>
+      <figure class="terminal">
+        <img src="assets/demo.gif" width="1100" height="510" alt="The console reduces an as-found 0–250 bar hydraulic pressure sweep and highlights a point above the illustrative fit-residual threshold.">
+        <figcaption>Terminal recording · Simulated offshore data</figcaption>
+      </figure>
+    </section>
+    <section class="details" aria-label="Quick documentation">
+      <article><h2>Where it fits</h2><ul><li>Review an as-found transmitter calibration in a workshop or offshore E&amp;I campaign.</li><li>Flag irregular points for a repeat measurement and compare offset and span across calibrations.</li></ul></article>
+      <article><h2>CLI options</h2>
+        <p><code>--demo</code> starts the replay. Add <code>--fast</code> to skip delays. Use <code>--help</code> for usage.</p>
+        <p>Run the binary with no flags to read headerless reference,measured,sigma CSV from stdin. Use at least three points, positive sigma and consistent engineering units.</p>
+      </article>
+      <article><h2>How it works</h2><p>A .NET 8 CLI parses finite reference, measured and uncertainty values, weights each point by inverse variance, and reports fit uncertainty and residuals. The input mode emits a JSON fit summary and corrected values.</p></article>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/brunnojob/csharp-offshore-calibration-regression#cli-reference">Full CLI reference</a>
+    <a href="https://github.com/brunnojob/csharp-offshore-calibration-regression/releases/latest">Download releases</a>
+    <a href="https://github.com/brunnojob/csharp-offshore-calibration-regression/blob/main/LICENSE">License</a>
+  </footer>
+</body>
+</html>

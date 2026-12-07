@@ -33,9 +33,22 @@ static class Program
     {
         try
         {
-            Require(args.Length == 0 || args.SequenceEqual(new[] { "--self-test" }), "Unsupported command arguments");
-            if (args.SequenceEqual(new[] { "--self-test" })) { Test(); Console.WriteLine("Tests passed"); }
-            else Run();
+            if (args is ["--help"])
+            {
+                Console.WriteLine("Usage: calibration [--demo [--fast] | --self-test | --help]");
+                Console.WriteLine("With no flags, read reference,measured,sigma CSV from stdin.");
+            }
+            else if (args is ["--demo"] or ["--demo", "--fast"]) Demo(args.Length == 2);
+            else if (args is ["--self-test"])
+            {
+                Test();
+                Console.WriteLine("Tests passed");
+            }
+            else
+            {
+                Require(args.Length == 0, "Unsupported command arguments");
+                Run();
+            }
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error.Message); return 2; }
@@ -65,6 +78,46 @@ static class Program
         try { Calibrate(new List<Point> { new(1, 1, 1), new(1, 2, 1), new(1, 3, 1) }); } catch (InvalidDataException) { rejected = true; }
         Require(rejected, "Degenerate references accepted");
     }
+    static void Demo(bool fast)
+    {
+        var points = new List<Point>
+        {
+            new(0, 0.40, 0.10),
+            new(50, 50.55, 0.10),
+            new(100, 100.85, 0.12),
+            new(150, 151.50, 0.12),
+            new(200, 201.46, 0.15),
+            new(250, 251.71, 0.15)
+        };
+        const double tolerance = 0.25;
+        bool color = !Console.IsOutputRedirected && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
+        void Status(string text, ConsoleColor tone)
+        {
+            if (color) Console.ForegroundColor = tone;
+            Console.WriteLine(text);
+            if (color) Console.ResetColor();
+        }
+
+        Status("PT-308 | Hydraulic pressure transmitter | SIMULATED", ConsoleColor.Cyan);
+        Console.WriteLine("As-found sweep | 0-250 bar | weighted least-squares fit");
+        Console.WriteLine("Demonstration review threshold: absolute fit residual above 0.25 bar");
+        Console.WriteLine();
+        Console.WriteLine("    REF (bar)   MEAS (bar)    SIGMA    RESIDUAL    STATUS");
+        var fit = Calibrate(points);
+        foreach (var point in points)
+        {
+            double residual = point.Measured - fit.Slope * point.Reference - fit.Intercept;
+            bool review = Math.Abs(residual) > tolerance;
+            Console.Write(FormattableString.Invariant(
+                $"  {point.Reference,11:F2}  {point.Measured,11:F2}  {point.Sigma,7:F2}  {residual,10:+0.000;-0.000;0.000}    "));
+            Status(review ? "REVIEW" : "OK", review ? ConsoleColor.Yellow : ConsoleColor.Green);
+            if (!fast) Thread.Sleep(550);
+        }
+        Console.WriteLine();
+        Console.WriteLine(FormattableString.Invariant(
+            $"Slope {fit.Slope:F6} +/- {fit.SlopeSigma:F6} | Offset {fit.Intercept:F3} bar | RMS {fit.Rms:F3} bar"));
+    }
+
     static void Run()
     {
         var points = Input(3).Select(r => new Point(Numeric(r[0]), Numeric(r[1]), Numeric(r[2]))).ToList();
